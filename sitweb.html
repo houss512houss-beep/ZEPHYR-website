@@ -1,0 +1,534 @@
+import React, { useState, useEffect } from 'react';
+import { Moon, Sun, MessageCircle, Menu, X, Search, TrendingUp, Zap, Brain, Clock, User, Mail, Phone, MapPin, ArrowRight, ChevronRight, Sparkles } from 'lucide-react';
+
+const allArticles = [
+  { id: 1, title: "GPT-5 and Beyond: Next-Gen Language Models in 2025", category: "AI Technology", author: "Alex Chen", date: "January 15, 2025", readTime: "10 min", image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&h=500&fit=crop", excerpt: "Explore anticipated features of GPT-5 and next-generation language models.", tags: ["GPT-5", "LLM"] },
+  { id: 2, title: "AI Agents Revolution: Autonomous Systems Transforming Work", category: "AI Applications", author: "Sarah Johnson", date: "January 12, 2025", readTime: "9 min", image: "https://images.unsplash.com/photo-1676277791608-ac54525aa94d?w=800&h=500&fit=crop", excerpt: "Discover how AI agents are becoming autonomous workers.", tags: ["AI Agents", "Automation"] },
+  { id: 3, title: "Quantum AI: The Convergence That Will Define 2025", category: "Future Tech", author: "Dr. Michael Torres", date: "January 10, 2025", readTime: "11 min", image: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=800&h=500&fit=crop", excerpt: "Quantum computing and AI merge to solve impossible problems.", tags: ["Quantum", "Innovation"] },
+  { id: 4, title: "Personal AI Assistants: Your Digital Twin in 2025", category: "AI Tools", author: "Emily Watson", date: "January 8, 2025", readTime: "8 min", image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&h=500&fit=crop", excerpt: "Truly personalized AI assistants learn your style and habits.", tags: ["Personal AI", "Assistant"] },
+  { id: 5, title: "AI in Education: Adaptive Learning Revolutionizing Schools", category: "Education", author: "Dr. James Rivera", date: "January 6, 2025", readTime: "10 min", image: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800&h=500&fit=crop", excerpt: "AI-powered adaptive learning platforms personalize education.", tags: ["EdTech", "Learning"] },
+  { id: 6, title: "AI-Generated Video: Hollywood Meets Machine Learning", category: "Creative AI", author: "Lisa Anderson", date: "January 4, 2025", readTime: "9 min", image: "https://images.unsplash.com/photo-1536240478700-b869070f9279?w=800&h=500&fit=crop", excerpt: "Text-to-video AI models create movie-quality content.", tags: ["Video AI", "Creative"] },
+  { id: 7, title: "Neural Interfaces: Direct Brain-Computer Communication", category: "Future Tech", author: "David Kim", date: "January 2, 2025", readTime: "12 min", image: "https://images.unsplash.com/photo-1617791160505-6f00504e3519?w=800&h=500&fit=crop", excerpt: "Brain-computer interfaces powered by AI enable direct communication.", tags: ["BCI", "Neural"] },
+  { id: 8, title: "AI Coding Companions: Developers Best Friend 2025", category: "Development", author: "Rachel Martinez", date: "December 30, 2024", readTime: "8 min", image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&h=500&fit=crop", excerpt: "Next-gen AI coding assistants understand entire codebases.", tags: ["Coding", "Dev Tools"] },
+  { id: 9, title: "Synthetic Data: Training AI Without Privacy Concerns", category: "AI Technology", author: "Thomas Chen", date: "December 28, 2024", readTime: "10 min", image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&h=500&fit=crop", excerpt: "Synthetic data generation enables AI training without real data.", tags: ["Privacy", "Data"] },
+  { id: 10, title: "AI in Climate Tech: Fighting Global Warming", category: "Sustainability", author: "Jennifer Lee", date: "December 26, 2024", readTime: "11 min", image: "https://images.unsplash.com/photo-1569163139394-de4798aa62b6?w=800&h=500&fit=crop", excerpt: "AI systems optimize renewable energy and discover materials.", tags: ["Climate", "Green Tech"] },
+  { id: 11, title: "Federated Learning: Collaborative AI Without Sharing", category: "AI Technology", author: "Robert Chang", date: "December 24, 2024", readTime: "9 min", image: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=800&h=500&fit=crop", excerpt: "Organizations train AI models while keeping data private.", tags: ["Federated", "Privacy"] },
+  { id: 12, title: "AI Music Generation: Composing 2025 Soundtrack", category: "Creative AI", author: "Emma Wilson", date: "December 22, 2024", readTime: "8 min", image: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=800&h=500&fit=crop", excerpt: "AI music generators create original compositions.", tags: ["Music AI", "Creative"] },
+  { id: 13, title: "Small Language Models: Efficient AI for Edge Devices", category: "AI Technology", author: "Kevin Park", date: "December 20, 2024", readTime: "10 min", image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&h=500&fit=crop", excerpt: "Compact models running on smartphones bring AI offline.", tags: ["Edge AI", "Mobile"] },
+  { id: 14, title: "AI in Legal Tech: Automating Justice and Compliance", category: "LegalTech", author: "Sophia Martinez", date: "December 18, 2024", readTime: "11 min", image: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&h=500&fit=crop", excerpt: "AI systems analyze legal documents at unprecedented speed.", tags: ["Legal", "Compliance"] },
+  { id: 15, title: "Emotion AI: Machines Understanding Human Feelings", category: "AI Technology", author: "Marcus Thompson", date: "December 16, 2024", readTime: "9 min", image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=800&h=500&fit=crop", excerpt: "Emotion recognition AI reads expressions and tone.", tags: ["Emotion", "Affective"] },
+  { id: 16, title: "AI-Powered Robotics: Autonomous Systems in Daily Life", category: "Robotics", author: "Dr. Alan Foster", date: "December 14, 2024", readTime: "10 min", image: "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800&h=500&fit=crop", excerpt: "AI-driven robots handle chores with human-like dexterity.", tags: ["Robotics", "Automation"] },
+  { id: 17, title: "Prompt Engineering 2.0: Advanced Techniques 2025", category: "AI Tools", author: "Daniel Roberts", date: "December 12, 2024", readTime: "8 min", image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&h=500&fit=crop", excerpt: "Master evolved prompt engineering techniques for AI models.", tags: ["Prompts", "Techniques"] },
+  { id: 18, title: "AI Security: Defending Against Adversarial Attacks", category: "Security", author: "Patricia Anderson", date: "December 10, 2024", readTime: "11 min", image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800&h=500&fit=crop", excerpt: "New security measures protect models from manipulation.", tags: ["Security", "Defense"] },
+  { id: 19, title: "AI in Agriculture: Precision Farming Revolution", category: "AgTech", author: "Dr. Rajesh Kumar", date: "December 8, 2024", readTime: "10 min", image: "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=800&h=500&fit=crop", excerpt: "AI-powered precision farming optimizes yields and reduces waste.", tags: ["Agriculture", "Farming"] },
+  { id: 20, title: "Conversational Commerce: AI Shopping Assistants", category: "E-commerce", author: "Dr. Sarah Mitchell", date: "December 6, 2024", readTime: "9 min", image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&h=500&fit=crop", excerpt: "AI shopping assistants recommend products through conversation.", tags: ["Commerce", "Shopping"] },
+  { id: 21, title: "AI Code Review: Automated Quality Assurance", category: "Development", author: "Michael Stevens", date: "December 4, 2024", readTime: "8 min", image: "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=800&h=500&fit=crop", excerpt: "AI code review systems catch bugs automatically.", tags: ["Code", "QA"] },
+  { id: 22, title: "Neuromorphic Computing: Brain-Inspired Hardware", category: "Hardware", author: "Dr. Lisa Zhang", date: "December 2, 2024", readTime: "11 min", image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&h=500&fit=crop", excerpt: "Neuromorphic chips enable ultra-efficient AI processing.", tags: ["Hardware", "Chips"] },
+  { id: 23, title: "AI in Mental Health: Digital Therapy Assistants", category: "Healthcare", author: "Dr. Jennifer Walsh", date: "November 30, 2024", readTime: "10 min", image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&h=500&fit=crop", excerpt: "AI therapy assistants provide 24/7 mental health support.", tags: ["Mental Health", "Therapy"] },
+  { id: 24, title: "Autonomous Vehicles: AI Driving Goes Mainstream", category: "Transportation", author: "Robert Taylor", date: "November 28, 2024", readTime: "9 min", image: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&h=500&fit=crop", excerpt: "Self-driving cars navigate complex urban environments.", tags: ["Autonomous", "Vehicles"] },
+  { id: 25, title: "AI Synthetic Voices: The Future of Voice Acting", category: "Creative AI", author: "Emma Rodriguez", date: "November 26, 2024", readTime: "8 min", image: "https://images.unsplash.com/photo-1589903308904-1010c2294adc?w=800&h=500&fit=crop", excerpt: "Ultra-realistic AI voice cloning raises new questions.", tags: ["Voice", "Synthetic"] },
+  { id: 26, title: "AI in Drug Discovery: Accelerating Breakthroughs", category: "Healthcare", author: "Dr. David Chen", date: "November 24, 2024", readTime: "11 min", image: "https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=800&h=500&fit=crop", excerpt: "AI-designed drugs reach clinical trials faster.", tags: ["Drugs", "Medicine"] },
+  { id: 27, title: "Real-Time Translation: Breaking Language Barriers", category: "NLP", author: "Maria Santos", date: "November 22, 2024", readTime: "9 min", image: "https://images.unsplash.com/photo-1526378800651-c32d170fe6f8?w=800&h=500&fit=crop", excerpt: "AI translation enables seamless multilingual communication.", tags: ["Translation", "Languages"] },
+  { id: 28, title: "AI in Finance: Algorithmic Trading Evolution", category: "Finance", author: "James Morgan", date: "November 20, 2024", readTime: "10 min", image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800&h=500&fit=crop", excerpt: "Advanced AI trading systems execute investment strategies.", tags: ["Finance", "Trading"] },
+  { id: 29, title: "AI Content Moderation: Safer Online Spaces", category: "Social Media", author: "Sarah Phillips", date: "November 18, 2024", readTime: "8 min", image: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=800&h=500&fit=crop", excerpt: "AI moderation detects harmful content faster.", tags: ["Moderation", "Safety"] },
+  { id: 30, title: "AI Virtual Influencers: Rise of Digital Personalities", category: "Social Media", author: "Alex Thompson", date: "November 16, 2024", readTime: "9 min", image: "https://images.unsplash.com/photo-1611162616305-c69b3fa7fbe0?w=800&h=500&fit=crop", excerpt: "AI-generated virtual influencers gain millions of followers.", tags: ["Influencers", "Virtual"] },
+  { id: 31, title: "AI in Customer Service: Revolutionizing Support", category: "Business", author: "Linda Martinez", date: "November 14, 2024", readTime: "10 min", image: "https://images.unsplash.com/photo-1556761175-4b46a572b786?w=800&h=500&fit=crop", excerpt: "AI customer service systems handle queries naturally.", tags: ["Customer Service", "Support"] },
+  { id: 32, title: "Generative AI Ethics: Navigating 2025 Challenges", category: "Ethics", author: "Dr. Maya Patel", date: "November 12, 2024", readTime: "11 min", image: "https://images.unsplash.com/photo-1531746790731-6c087fecd65a?w=800&h=500&fit=crop", excerpt: "Navigate the complex ethical landscape of generative AI.", tags: ["Ethics", "Responsibility"] },
+  { id: 33, title: "AI in Sports Analytics: Changing the Game", category: "Sports Tech", author: "Tom Harrison", date: "November 10, 2024", readTime: "8 min", image: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=800&h=500&fit=crop", excerpt: "AI analytics optimize player performance and coaching.", tags: ["Sports", "Analytics"] },
+  { id: 34, title: "AI Gaming NPCs: Ultra-Realistic Game Characters", category: "Gaming", author: "Chris Wang", date: "November 8, 2024", readTime: "9 min", image: "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800&h=500&fit=crop", excerpt: "AI-powered NPCs create dynamic gaming experiences.", tags: ["Gaming", "NPCs"] },
+  { id: 35, title: "AI in Manufacturing: Smart Factory Revolution", category: "Industry", author: "Robert Kim", date: "November 6, 2024", readTime: "10 min", image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&h=500&fit=crop", excerpt: "AI transforms manufacturing with predictive maintenance.", tags: ["Manufacturing", "Industry"] },
+  { id: 36, title: "AI Writing Tools: Content Creation Revolution", category: "Content", author: "Jessica Brown", date: "November 4, 2024", readTime: "8 min", image: "https://images.unsplash.com/photo-1455390582262-044cdead277a?w=800&h=500&fit=crop", excerpt: "Advanced AI writing tools transform content workflows.", tags: ["Writing", "Content"] },
+  { id: 37, title: "AI in Cybersecurity: Next-Gen Threat Detection", category: "Security", author: "Mark Chen", date: "November 2, 2024", readTime: "11 min", image: "https://images.unsplash.com/photo-1563206767-5b18f218e8de?w=800&h=500&fit=crop", excerpt: "AI security systems detect threats in microseconds.", tags: ["Cybersecurity", "Protection"] },
+  { id: 38, title: "AI Design Tools: Revolutionizing Creative Work", category: "Design", author: "Amanda Lee", date: "October 31, 2024", readTime: "9 min", image: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&h=500&fit=crop", excerpt: "AI design assistants accelerate creative workflows.", tags: ["Design", "Creative"] },
+  { id: 39, title: "AI in Real Estate: Smart Property Management", category: "PropTech", author: "David Miller", date: "October 29, 2024", readTime: "10 min", image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&h=500&fit=crop", excerpt: "AI optimizes property valuations and management.", tags: ["Real Estate", "PropTech"] },
+  { id: 40, title: "AI Personal Trainers: Fitness Goes Digital", category: "Health", author: "Sarah Johnson", date: "October 27, 2024", readTime: "8 min", image: "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800&h=500&fit=crop", excerpt: "AI fitness coaches provide personalized training plans.", tags: ["Fitness", "Health"] },
+  { id: 41, title: "AI in Insurance: Risk Assessment Revolution", category: "InsurTech", author: "Michael Brooks", date: "October 25, 2024", readTime: "9 min", image: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=800&h=500&fit=crop", excerpt: "AI transforms insurance with precise risk assessment.", tags: ["Insurance", "Risk"] },
+  { id: 42, title: "AI Video Editing: Automated Post-Production", category: "Video Tech", author: "Lisa Wong", date: "October 23, 2024", readTime: "10 min", image: "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=800&h=500&fit=crop", excerpt: "AI editing tools automate video post-production.", tags: ["Video", "Editing"] },
+  { id: 43, title: "AI in Logistics: Supply Chain Optimization", category: "Logistics", author: "James Taylor", date: "October 21, 2024", readTime: "11 min", image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=800&h=500&fit=crop", excerpt: "AI optimizes supply chains with predictive analytics.", tags: ["Logistics", "Supply"] },
+  { id: 44, title: "AI Fashion Design: Style Meets Technology", category: "Fashion", author: "Emily Rose", date: "October 19, 2024", readTime: "8 min", image: "https://images.unsplash.com/photo-1558769132-cb1aea1f896d?w=800&h=500&fit=crop", excerpt: "AI designs fashion collections and predicts trends.", tags: ["Fashion", "Design"] },
+  { id: 45, title: "AI in Recruitment: Hiring Revolution", category: "HR Tech", author: "Daniel Green", date: "October 17, 2024", readTime: "9 min", image: "https://images.unsplash.com/photo-1521791136064-7986c2920216?w=800&h=500&fit=crop", excerpt: "AI recruitment tools streamline hiring processes.", tags: ["HR", "Recruitment"] },
+  { id: 46, title: "AI Energy Management: Smart Grid Systems", category: "Energy", author: "Patricia White", date: "October 15, 2024", readTime: "10 min", image: "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=800&h=500&fit=crop", excerpt: "AI optimizes energy distribution across smart grids.", tags: ["Energy", "Smart Grid"] },
+  { id: 47, title: "AI in Architecture: Intelligent Building Design", category: "ArchTech", author: "Robert Zhang", date: "October 13, 2024", readTime: "11 min", image: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&h=500&fit=crop", excerpt: "AI assists architects in creating sustainable designs.", tags: ["Architecture", "Design"] },
+  { id: 48, title: "AI Quality Control: Manufacturing Excellence", category: "Industry", author: "Jennifer Liu", date: "October 11, 2024", readTime: "8 min", image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&h=500&fit=crop", excerpt: "AI vision systems detect defects with accuracy.", tags: ["Quality", "Manufacturing"] },
+  { id: 49, title: "AI Weather Prediction: Climate Forecasting 2025", category: "Climate", author: "Dr. Alan Foster", date: "October 9, 2024", readTime: "9 min", image: "https://images.unsplash.com/photo-1561553543-1481534e9799?w=800&h=500&fit=crop", excerpt: "AI weather models predict patterns with accuracy.", tags: ["Weather", "Climate"] },
+  { id: 50, title: "The Future of AI: What Comes After 2025", category: "Future", author: "Dr. Sarah Mitchell", date: "October 7, 2024", readTime: "12 min", image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&h=500&fit=crop", excerpt: "Explore transformative AI innovations beyond 2025.", tags: ["Future", "Trends"] }
+];
+
+const App = () => {
+  const [darkMode, setDarkMode] = useState(false);
+  const [currentPage, setCurrentPage] = useState('home');
+  const [selectedArticle, setSelectedArticle] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    if (darkMode) {
+      document.body.classList.add('dark');
+    } else {
+      document.body.classList.remove('dark');
+    }
+  }, [darkMode]);
+
+  const filteredArticles = allArticles.filter(article =>
+    article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    article.excerpt.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    article.category.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const HomePage = () => (
+    <div className="space-y-16">
+      <div className="bg-gradient-to-r from-yellow-100 to-yellow-200 dark:from-yellow-900/30 dark:to-yellow-800/30 border-2 border-yellow-400 rounded-xl p-8 text-center transform hover:scale-105 transition duration-300">
+        <p className="text-sm font-semibold text-yellow-800 dark:text-yellow-200">📢 ADVERTISEMENT SPACE</p>
+        <p className="text-xs text-yellow-700 dark:text-yellow-300 mt-1">Insert your ad code here</p>
+      </div>
+
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600 p-16 text-white">
+        <div className="relative z-10 max-w-3xl">
+          <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md px-4 py-2 rounded-full mb-6">
+            <Sparkles size={20} />
+            <span className="text-sm font-semibold">50 Premium Articles for 2025</span>
+          </div>
+          <h1 className="text-6xl font-bold mb-6 leading-tight">Welcome to AI Insights Hub</h1>
+          <p className="text-xl mb-8 opacity-90">Your premier source for AI tools and technology trends in 2025</p>
+          <button 
+            onClick={() => setCurrentPage('blog')}
+            className="bg-white text-purple-600 px-10 py-4 rounded-full font-bold hover:bg-gray-100 transition-all transform hover:scale-110 flex items-center gap-3 shadow-2xl"
+          >
+            Explore 50 Articles <ArrowRight size={24} />
+          </button>
+        </div>
+      </section>
+
+      <section className="grid md:grid-cols-3 gap-8">
+        {[
+          { icon: <TrendingUp size={48} />, title: "Latest AI Trends 2025", desc: "Stay updated with 50 articles on newest developments" },
+          { icon: <Zap size={48} />, title: "Comprehensive Reviews", desc: "In-depth analysis of AI tools and platforms" },
+          { icon: <Brain size={48} />, title: "Expert Insights", desc: "Analysis from AI researchers and practitioners" }
+        ].map((feature, idx) => (
+          <div key={idx} className="bg-white dark:bg-gray-800 p-10 rounded-2xl shadow-xl hover:shadow-3xl transition-all duration-500 transform hover:-translate-y-4 hover:scale-105">
+            <div className="text-blue-500 mb-6 transform hover:rotate-12 transition-transform duration-300">{feature.icon}</div>
+            <h3 className="text-2xl font-bold mb-3 text-gray-800 dark:text-white">{feature.title}</h3>
+            <p className="text-gray-600 dark:text-gray-300">{feature.desc}</p>
+          </div>
+        ))}
+      </section>
+
+      <section>
+        <div className="flex justify-between items-center mb-10">
+          <h2 className="text-4xl font-bold text-gray-800 dark:text-white">Recent Articles</h2>
+          <button 
+            onClick={() => setCurrentPage('blog')}
+            className="text-blue-500 hover:text-blue-600 flex items-center gap-2 text-lg font-semibold transition-all"
+          >
+            View All 50 <ChevronRight size={24} />
+          </button>
+        </div>
+        <div className="grid md:grid-cols-3 gap-8">
+          {allArticles.slice(0, 6).map(article => (
+            <article key={article.id} className="bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-xl hover:shadow-3xl transition-all duration-500 transform hover:-translate-y-4 cursor-pointer"
+              onClick={() => {
+                setSelectedArticle(article);
+                setCurrentPage('article');
+              }}>
+              <div className="overflow-hidden">
+                <img src={article.image} alt={article.title} className="w-full h-56 object-cover transform hover:scale-110 transition duration-700" />
+              </div>
+              <div className="p-6">
+                <span className="text-xs font-bold text-blue-500 bg-blue-50 dark:bg-blue-900/30 px-3 py-1 rounded-full">{article.category}</span>
+                <h3 className="text-xl font-bold mt-4 mb-3 text-gray-800 dark:text-white hover:text-blue-500 transition">{article.title}</h3>
+                <p className="text-gray-600 dark:text-gray-300 text-sm mb-4">{article.excerpt}</p>
+                <div className="flex items-center gap-4 text-xs text-gray-500">
+                  <span className="flex items-center gap-1"><Clock size={14} /> {article.readTime}</span>
+                  <span>{article.date}</span>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+
+  const BlogPage = () => (
+    <div className="space-y-8">
+      <div className="flex flex-col md:flex-row gap-6 items-center justify-between">
+        <div>
+          <h1 className="text-5xl font-bold text-gray-800 dark:text-white mb-2">AI Blog & Articles</h1>
+          <p className="text-gray-600 dark:text-gray-400">50 Premium Articles on AI for 2025</p>
+        </div>
+        <div className="relative w-full md:w-96">
+          <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+          <input
+            type="text"
+            placeholder="Search 50 articles..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-12 pr-4 py-4 border-2 rounded-xl dark:bg-gray-800 dark:border-gray-700 dark:text-white focus:ring-4 focus:ring-blue-500/50 outline-none transition"
+          />
+        </div>
+      </div>
+
+      <div className="grid md:grid-cols-4 gap-8">
+        <div className="md:col-span-3 space-y-6">
+          {filteredArticles.map(article => (
+            <article key={article.id} className="bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-xl hover:shadow-3xl transition-all duration-500 cursor-pointer flex flex-col md:flex-row transform hover:-translate-y-2"
+              onClick={() => {
+                setSelectedArticle(article);
+                setCurrentPage('article');
+              }}>
+              <div className="overflow-hidden md:w-80">
+                <img src={article.image} alt={article.title} className="w-full h-64 md:h-full object-cover transform hover:scale-110 transition duration-700" />
+              </div>
+              <div className="p-8 flex-1">
+                <div className="flex items-center gap-3 mb-4">
+                  <span className="text-xs font-bold px-4 py-2 bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 rounded-full">{article.category}</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">{article.date}</span>
+                </div>
+                <h2 className="text-3xl font-bold mb-4 text-gray-800 dark:text-white hover:text-blue-500 transition">{article.title}</h2>
+                <p className="text-gray-600 dark:text-gray-300 mb-6">{article.excerpt}</p>
+                <div className="flex items-center gap-6 text-sm text-gray-500 dark:text-gray-400">
+                  <span className="flex items-center gap-2"><User size={16} /> {article.author}</span>
+                  <span className="flex items-center gap-2"><Clock size={16} /> {article.readTime}</span>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <aside className="md:col-span-1 space-y-6">
+          <div className="bg-gradient-to-br from-green-100 to-green-200 dark:from-green-900/30 dark:to-green-800/30 border-2 border-green-400 rounded-2xl p-6 text-center sticky top-24">
+            <p className="text-sm font-semibold text-green-800 dark:text-green-200">📢 AD SPACE</p>
+            <p className="text-xs text-green-700 dark:text-green-300 mt-2">Sidebar ad 300x600</p>
+          </div>
+
+          <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl sticky top-24">
+            <h3 className="text-xl font-bold mb-6 text-gray-800 dark:text-white">Categories</h3>
+            <div className="space-y-2">
+              {[...new Set(allArticles.map(a => a.category))].slice(0, 10).map(cat => (
+                <button key={cat} className="block w-full text-left px-4 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm transition">
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+
+  const ArticlePage = () => {
+    if (!selectedArticle) return null;
+    
+    return (
+      <div className="max-w-5xl mx-auto space-y-10">
+        <button 
+          onClick={() => setCurrentPage('blog')}
+          className="text-blue-500 hover:text-blue-600 flex items-center gap-2 mb-6 text-lg font-semibold transition-all"
+        >
+          ← Back to All Articles
+        </button>
+
+        <article className="bg-white dark:bg-gray-800 rounded-3xl overflow-hidden shadow-3xl">
+          <div className="overflow-hidden">
+            <img src={selectedArticle.image} alt={selectedArticle.title} className="w-full h-96 object-cover transform hover:scale-105 transition duration-700" />
+          </div>
+          
+          <div className="p-12 md:p-16">
+            <div className="flex flex-wrap items-center gap-4 mb-8">
+              <span className="px-6 py-3 bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 rounded-full text-sm font-bold">
+                {selectedArticle.category}
+              </span>
+              <span className="text-gray-500 dark:text-gray-400">{selectedArticle.date}</span>
+              <span className="text-gray-500 dark:text-gray-400 flex items-center gap-2">
+                <Clock size={18} /> {selectedArticle.readTime}
+              </span>
+            </div>
+
+            <h1 className="text-5xl md:text-6xl font-bold mb-8 text-gray-800 dark:text-white leading-tight">
+              {selectedArticle.title}
+            </h1>
+
+            <div className="flex items-center gap-6 mb-10 pb-10 border-b-2 dark:border-gray-700">
+              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-2xl font-bold shadow-xl">
+                {selectedArticle.author.charAt(0)}
+              </div>
+              <div>
+                <p className="font-bold text-xl text-gray-800 dark:text-white">{selectedArticle.author}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">AI Technology Expert</p>
+              </div>
+            </div>
+
+            <div className="bg-gradient-to-r from-purple-100 to-pink-100 dark:from-purple-900/30 dark:to-pink-900/30 border-2 border-purple-400 rounded-2xl p-8 text-center my-10 transform hover:scale-105 transition">
+              <p className="text-sm font-semibold text-purple-800 dark:text-purple-200">📢 IN-ARTICLE AD</p>
+              <p className="text-xs text-purple-700 dark:text-purple-300 mt-2">Place your ad code here</p>
+            </div>
+
+            <div className="prose prose-xl dark:prose-invert max-w-none mb-10">
+              <p className="text-xl leading-relaxed text-gray-700 dark:text-gray-300">{selectedArticle.excerpt}</p>
+              <p className="text-lg leading-relaxed text-gray-600 dark:text-gray-400 mt-6">
+                This comprehensive article explores the latest developments and insights in AI technology for 2025. 
+                Discover expert analysis and future predictions that will shape the artificial intelligence landscape.
+              </p>
+            </div>
+
+            <div className="mt-10 pt-10 border-t-2 dark:border-gray-700">
+              <h3 className="text-2xl font-bold mb-6 text-gray-800 dark:text-white">Tags:</h3>
+              <div className="flex flex-wrap gap-3">
+                {selectedArticle.tags.map(tag => (
+                  <span key={tag} className="px-5 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full text-sm font-semibold hover:bg-blue-100 dark:hover:bg-blue-900 transition cursor-pointer">
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <div className="mt-16">
+          <h2 className="text-3xl font-bold mb-8 text-gray-800 dark:text-white">Related Articles</h2>
+          <div className="grid md:grid-cols-3 gap-6">
+            {allArticles.filter(a => a.id !== selectedArticle.id).slice(0, 3).map(article => (
+              <div key={article.id} 
+                className="bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-xl hover:shadow-3xl transition-all duration-500 cursor-pointer transform hover:-translate-y-4"
+                onClick={() => {
+                  setSelectedArticle(article);
+                  window.scrollTo(0, 0);
+                }}>
+                <div className="overflow-hidden">
+                  <img src={article.image} alt={article.title} className="w-full h-48 object-cover transform hover:scale-110 transition duration-700" />
+                </div>
+                <div className="p-6">
+                  <span className="text-xs font-bold text-blue-500 bg-blue-50 dark:bg-blue-900/30 px-3 py-1 rounded-full">{article.category}</span>
+                  <h3 className="text-lg font-bold mt-3 mb-2 text-gray-800 dark:text-white hover:text-blue-500 transition">{article.title}</h3>
+                  <p className="text-gray-600 dark:text-gray-300 text-sm">{article.excerpt}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const AboutPage = () => (
+    <div className="max-w-5xl mx-auto space-y-10">
+      <h1 className="text-6xl font-bold text-gray-800 dark:text-white mb-6">About AI Insights Hub</h1>
+      
+      <div className="bg-white dark:bg-gray-800 rounded-3xl p-12 shadow-2xl space-y-8">
+        <p className="text-2xl text-gray-700 dark:text-gray-300 leading-relaxed">
+          Welcome to <strong className="text-blue-500">AI Insights Hub</strong> - Your destination for 50 premium articles covering AI for 2025.
+        </p>
+
+        <h2 className="text-4xl font-bold text-gray-800 dark:text-white mt-12">Our Mission</h2>
+        <p className="text-xl text-gray-700 dark:text-gray-300 leading-relaxed">
+          We provide cutting-edge AI knowledge through 50 expertly crafted articles for professionals.
+        </p>
+
+        <h2 className="text-4xl font-bold text-gray-800 dark:text-white mt-12">What We Offer</h2>
+        <div className="grid md:grid-cols-2 gap-8 mt-6">
+          {[
+            { title: "50 Premium Articles", desc: "Comprehensive coverage of AI topics for 2025" },
+            { title: "Expert Analysis", desc: "Insights from leading AI researchers" },
+            { title: "Latest Trends", desc: "Up-to-date information on emerging AI" },
+            { title: "Practical Guides", desc: "Actionable advice for implementing AI" }
+          ].map((item, idx) => (
+            <div key={idx} className="bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 p-8 rounded-2xl transform hover:scale-105 transition">
+              <h3 className="font-bold text-2xl text-gray-800 dark:text-white mb-3">{item.title}</h3>
+              <p className="text-gray-600 dark:text-gray-300 text-lg">{item.desc}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="bg-gradient-to-r from-blue-100 to-purple-100 dark:from-blue-900/30 dark:to-purple-900/30 p-10 rounded-2xl mt-12 text-center transform hover:scale-105 transition">
+          <p className="text-gray-800 dark:text-white font-bold text-2xl">
+            Questions? <span className="text-blue-500 cursor-pointer hover:underline" onClick={() => setCurrentPage('contact')}>Contact us!</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+
+  const ContactPage = () => (
+    <div className="max-w-6xl mx-auto space-y-10">
+      <h1 className="text-6xl font-bold text-gray-800 dark:text-white mb-6">Contact Us</h1>
+      
+      <div className="grid md:grid-cols-2 gap-10">
+        <div className="bg-white dark:bg-gray-800 rounded-3xl p-12 shadow-2xl">
+          <h2 className="text-3xl font-bold text-gray-800 dark:text-white mb-6">Get In Touch</h2>
+          <p className="text-lg text-gray-600 dark:text-gray-300 mb-10">
+            Have questions about our 50 AI articles? Contact us!
+          </p>
+
+          <div className="space-y-8">
+            {[
+              { icon: <Mail className="text-blue-500" size={32} />, title: "Email", content: "contact@aiinsightshub.com" },
+              { icon: <Phone className="text-blue-500" size={32} />, title: "Phone", content: "+1 (555) 123-4567" },
+              { icon: <MapPin className="text-blue-500" size={32} />, title: "Location", content: "San Francisco, CA" }
+            ].map((item, idx) => (
+              <div key={idx} className="flex items-start gap-6 transform hover:translate-x-2 transition">
+                {item.icon}
+                <div>
+                  <h3 className="font-bold text-xl text-gray-800 dark:text-white">{item.title}</h3>
+                  <p className="text-gray-600 dark:text-gray-300 text-lg">{item.content}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-white dark:bg-gray-800 rounded-3xl p-12 shadow-2xl">
+          <h2 className="text-3xl font-bold text-gray-800 dark:text-white mb-6">Send Message</h2>
+          <form className="space-y-6">
+            <div>
+              <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">Name</label>
+              <input type="text" className="w-full px-6 py-4 border-2 rounded-xl dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-4 focus:ring-blue-500/50 outline-none transition" placeholder="Your name" />
+            </div>
+            <div>
+              <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">Email</label>
+              <input type="email" className="w-full px-6 py-4 border-2 rounded-xl dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-4 focus:ring-blue-500/50 outline-none transition" placeholder="your@email.com" />
+            </div>
+            <div>
+              <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">Message</label>
+              <textarea rows={6} className="w-full px-6 py-4 border-2 rounded-xl dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-4 focus:ring-blue-500/50 outline-none resize-none transition" placeholder="Your message..."></textarea>
+            </div>
+            <button type="submit" className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold py-4 rounded-xl transition-all transform hover:scale-105 shadow-xl">
+              Send Message
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className={darkMode ? 'dark' : ''}>
+      <div className="min-h-screen bg-white dark:bg-gray-900 text-gray-900 dark:text-white transition-colors duration-300">
+        <header className="sticky top-0 z-50 bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl shadow-2xl">
+          <div className="container mx-auto px-4 py-5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4 cursor-pointer transform hover:scale-105 transition" onClick={() => setCurrentPage('home')}>
+                <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-xl">
+                  <Brain className="text-white" size={28} />
+                </div>
+                <div>
+                  <span className="text-2xl font-bold bg-gradient-to-r from-blue-500 to-purple-600 bg-clip-text text-transparent">AI Insights Hub</span>
+                  <p className="text-xs text-gray-600 dark:text-gray-400 font-semibold">50 Articles for 2025</p>
+                </div>
+              </div>
+
+              <nav className="hidden md:flex items-center gap-8">
+                {['home', 'blog', 'about', 'contact'].map(page => (
+                  <button
+                    key={page}
+                    onClick={() => setCurrentPage(page)}
+                    className={`font-bold capitalize text-lg hover:text-blue-500 transition ${currentPage === page ? 'text-blue-500' : ''}`}
+                  >
+                    {page}
+                  </button>
+                ))}
+                <button
+                  onClick={() => setDarkMode(!darkMode)}
+                  className="p-3 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition transform hover:scale-110"
+                >
+                  {darkMode ? <Sun size={22} /> : <Moon size={22} />}
+                </button>
+              </nav>
+
+              <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden">
+                {menuOpen ? <X size={32} /> : <Menu size={32} />}
+              </button>
+            </div>
+
+            {menuOpen && (
+              <nav className="md:hidden mt-6 pb-4 space-y-3">
+                {['home', 'blog', 'about', 'contact'].map(page => (
+                  <button
+                    key={page}
+                    onClick={() => {
+                      setCurrentPage(page);
+                      setMenuOpen(false);
+                    }}
+                    className={`block w-full text-left px-6 py-3 rounded-xl capitalize font-semibold hover:bg-gray-100 dark:hover:bg-gray-700 transition ${currentPage === page ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-500' : ''}`}
+                  >
+                    {page}
+                  </button>
+                ))}
+              </nav>
+            )}
+          </div>
+        </header>
+
+        <main className="container mx-auto px-4 py-16">
+          {currentPage === 'home' && <HomePage />}
+          {currentPage === 'blog' && <BlogPage />}
+          {currentPage === 'article' && <ArticlePage />}
+          {currentPage === 'about' && <AboutPage />}
+          {currentPage === 'contact' && <ContactPage />}
+        </main>
+
+        <footer className="bg-gray-100 dark:bg-gray-800 mt-24">
+          <div className="container mx-auto px-4 py-10">
+            <div className="bg-gradient-to-r from-orange-100 to-red-100 dark:from-orange-900/30 dark:to-red-900/30 border-2 border-orange-400 rounded-2xl p-8 text-center mb-10 transform hover:scale-105 transition">
+              <p className="text-sm font-semibold text-orange-800 dark:text-orange-200">📢 FOOTER AD</p>
+              <p className="text-xs text-orange-700 dark:text-orange-300 mt-2">Insert footer ad code here</p>
+            </div>
+          </div>
+
+          <div className="container mx-auto px-4 py-16">
+            <div className="grid md:grid-cols-4 gap-10">
+              <div className="md:col-span-2">
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+                    <Brain className="text-white" size={24} />
+                  </div>
+                  <span className="text-2xl font-bold">AI Insights Hub</span>
+                </div>
+                <p className="text-gray-600 dark:text-gray-400 mb-6 text-lg">
+                  50 premium articles on AI technology for 2025.
+                </p>
+                <p className="text-sm text-gray-500 font-semibold">
+                  © 2025 AI Insights Hub. All rights reserved.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-xl mb-6">Quick Links</h3>
+                <ul className="space-y-3 text-gray-600 dark:text-gray-400">
+                  {['Home', 'Blog', 'About', 'Contact'].map(link => (
+                    <li key={link}>
+                      <button onClick={() => setCurrentPage(link.toLowerCase())} className="hover:text-blue-500 transition text-lg">
+                        {link}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-xl mb-6">Categories</h3>
+                <ul className="space-y-3 text-gray-600 dark:text-gray-400">
+                  {['AI Technology', 'AI Tools', 'Development', 'Future Tech'].map(cat => (
+                    <li key={cat}>
+                      <button className="hover:text-blue-500 transition text-lg">{cat}</button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </footer>
+
+        <a
+          href="https://wa.me/1234567890"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="fixed bottom-8 right-8 w-20 h-20 bg-green-500 hover:bg-green-600 rounded-full flex items-center justify-center shadow-2xl hover:shadow-3xl transition-all transform hover:scale-125 z-50"
+        >
+          <MessageCircle className="text-white" size={36} />
+        </a>
+      </div>
+    </div>
+  );
+};
+
+export default App;
